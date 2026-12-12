@@ -3,7 +3,7 @@ import { site, socials } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto pt-24 pb-12 text-sm text-muted-foreground">
+    <footer className="mt-auto pt-8 pb-12 text-sm text-muted-foreground">
       <div className="flex flex-col gap-4 border-t border-dotted border-rule pt-6 sm:flex-row sm:items-center sm:justify-between">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {Object.values(socials).map(link => (

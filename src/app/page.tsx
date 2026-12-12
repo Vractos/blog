@@ -16,7 +16,7 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <section aria-labelledby="recent" className="mt-20">
+      <section aria-labelledby="recent" className="mt-10">
         <div className="mb-6 flex items-baseline justify-between border-b border-dotted border-rule pb-3">
           <h2 id="recent" className="text-lg font-semibold tracking-tight">
             Recent writing

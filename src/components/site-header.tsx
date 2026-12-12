@@ -10,7 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
  */
 export function SiteHeader() {
   return (
-    <header className="flex items-center justify-between gap-4 pt-10 pb-16 sm:pt-16 sm:pb-20">
+    <header className="flex items-center justify-between gap-4 pt-10 pb-10 sm:pt-16 sm:pb-10">
       <Link
         href="/"
         className="-mx-1 rounded-md px-1 text-[1.0625rem] font-semibold tracking-[-0.035em]"
