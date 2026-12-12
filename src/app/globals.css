@@ -190,18 +190,108 @@
     & hr {
       @apply my-12 border-0 border-t border-dotted border-rule;
     }
-    & img {
-      @apply mx-auto h-auto max-w-full rounded-md;
+    & ul ul {
+      list-style-type: circle;
     }
-    & figure,
-    & p:has(> img:only-child) {
+    & :is(ul, ol) :is(ul, ol) {
+      margin-top: 0.4em;
+    }
+    & mark {
+      @apply rounded-sm bg-link/15 px-0.5 text-inherit;
+    }
+    & del {
+      @apply text-muted-foreground;
+    }
+    & kbd {
+      @apply rounded border border-b-2 bg-muted px-1.5 py-px font-mono text-[0.75em] font-medium;
+    }
+    & sup {
+      @apply font-sans text-[0.7em];
+    }
+
+    /* Media: images, videos and embeds; captions come from the Markdown image title. */
+    & figure {
       margin-block: 2em;
     }
+    & figure[data-rehype-pretty-code-figure] {
+      margin-block: 1.5em;
+    }
+    & img,
+    & video,
+    & iframe {
+      @apply mx-auto h-auto w-full max-w-full rounded-md;
+    }
+    & iframe {
+      @apply aspect-video border-0 bg-muted;
+    }
+    & video {
+      @apply bg-muted;
+    }
+    & figcaption {
+      @apply mt-3 text-center font-sans text-sm text-muted-foreground;
+    }
+
+    /* Code */
     & :not(pre) > code {
       @apply rounded bg-muted px-[0.3em] py-[0.1em] font-mono text-[0.82em];
     }
     & pre {
-      @apply overflow-x-auto rounded-md border bg-muted/50 px-4 py-3 font-mono text-[0.85rem] leading-relaxed;
+      @apply overflow-x-auto rounded-md border bg-muted/50 py-3 font-mono text-[0.85rem] leading-relaxed;
+    }
+    & pre > code {
+      display: grid;
+    }
+    & pre [data-line] {
+      @apply border-l-2 border-transparent px-4;
+    }
+    & pre [data-highlighted-line] {
+      @apply border-link bg-link/8;
+    }
+    & pre [data-highlighted-chars] {
+      @apply rounded-sm bg-link/15 px-0.5;
+    }
+    & pre code[data-line-numbers] {
+      counter-reset: line;
+    }
+    & pre code[data-line-numbers] > [data-line]::before {
+      @apply mr-5 inline-block w-4 text-right text-muted-foreground/60;
+      counter-increment: line;
+      content: counter(line);
+    }
+    & [data-rehype-pretty-code-title] {
+      @apply mt-0 rounded-t-md border border-b-0 bg-muted px-4 py-2 text-left font-mono text-xs text-muted-foreground;
+    }
+    & [data-rehype-pretty-code-title] + pre {
+      @apply mt-0 rounded-t-none;
+    }
+
+    /* Footnotes (GFM) */
+    & section[data-footnotes] {
+      @apply mt-16 border-t border-dotted border-rule pt-6 font-sans text-sm text-muted-foreground;
+      & ol {
+        @apply mt-0;
+      }
+    }
+    & [data-footnote-ref] {
+      @apply no-underline;
+    }
+
+    /* Task lists (GFM) */
+    & .contains-task-list {
+      @apply list-none ps-0;
+    }
+    & .task-list-item input {
+      @apply mr-2 accent-link;
+    }
+
+    & details:not(.toc) {
+      @apply rounded-md border px-4 py-3 font-sans text-base;
+      & summary {
+        @apply cursor-pointer font-medium;
+      }
+      & > :not(summary) {
+        @apply mt-3;
+      }
     }
     & details.toc {
       @apply font-sans text-[0.9375rem];
@@ -219,11 +309,14 @@
       }
     }
     & table {
-      @apply w-full font-sans text-sm;
+      @apply block w-full overflow-x-auto font-sans text-sm tabular-nums;
     }
     & th,
     & td {
-      @apply border-b px-2 py-1.5 text-left;
+      @apply border-b px-3 py-2 text-left first:pl-0;
+    }
+    & th {
+      @apply font-medium;
     }
   }
 

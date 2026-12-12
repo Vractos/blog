@@ -8,6 +8,7 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import remarkToc from "remark-toc";
+import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
@@ -53,22 +54,98 @@ export function slugify(value: string) {
     .replace(/(^-|-$)/g, "");
 }
 
-/** Lazy-load images and open external links in a new tab. */
+const VIDEO_FILE = /\.(mp4|webm|mov|ogv)(?:[?#]|$)/i;
+const YOUTUBE =
+  /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+const VIMEO = /vimeo\.com\/(?:video\/)?(\d+)/;
+
+/** Turns a Markdown image pointing at a video into a player. */
+function toMedia(img: Element) {
+  const src = String(img.properties.src ?? "");
+  const label = String(img.properties.alt ?? "") || "Video";
+  const youtube = src.match(YOUTUBE)?.[1];
+  const vimeo = src.match(VIMEO)?.[1];
+  if (youtube || vimeo) {
+    img.tagName = "iframe";
+    img.properties = {
+      src: youtube
+        ? `https://www.youtube-nocookie.com/embed/${youtube}`
+        : `https://player.vimeo.com/video/${vimeo}`,
+      title: label,
+      loading: "lazy",
+      allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
+      allowFullScreen: true,
+      referrerPolicy: "strict-origin-when-cross-origin",
+    };
+  } else if (VIDEO_FILE.test(src)) {
+    img.tagName = "video";
+    img.properties = {
+      src,
+      controls: true,
+      playsInline: true,
+      preload: "metadata",
+      ariaLabel: label,
+    };
+  } else {
+    img.properties.loading = "lazy";
+    img.properties.decoding = "async";
+  }
+}
+
+/**
+ * Article elements:
+ * - `![alt](src)` renders an image, or a player for YouTube, Vimeo and
+ *   video files (.mp4, .webm, .mov, .ogv);
+ * - `![alt](src "Caption")` alone on a line becomes a <figure> with a caption;
+ * - external links open in a new tab.
+ */
 function rehypeArticleElements() {
   return (tree: Root) => {
-    visit(tree, "element", (node: Element) => {
+    visit(tree, "element", (node: Element, index, parent) => {
       const href = node.properties.href;
-      if (node.tagName === "img") {
-        node.properties.loading = "lazy";
-        node.properties.decoding = "async";
-      } else if (
+      if (
         node.tagName === "a" &&
         typeof href === "string" &&
         /^https?:/.test(href)
       ) {
         node.properties.target = "_blank";
         node.properties.rel = ["noopener", "noreferrer"];
+        return;
       }
+      if (node.tagName !== "p" || !parent || index === undefined) return;
+      const elements = node.children.filter(
+        c => !(c.type === "text" && !c.value.trim())
+      );
+      const img = elements[0];
+      if (
+        elements.length !== 1 ||
+        img.type !== "element" ||
+        img.tagName !== "img"
+      )
+        return;
+      const caption = img.properties.title;
+      delete img.properties.title;
+      toMedia(img);
+      parent.children[index] = {
+        type: "element",
+        tagName: "figure",
+        properties: {},
+        children: caption
+          ? [
+              img,
+              {
+                type: "element",
+                tagName: "figcaption",
+                properties: {},
+                children: [{ type: "text", value: String(caption) }],
+              },
+            ]
+          : [img],
+      };
+    });
+    // Images inside running text.
+    visit(tree, "element", (node: Element) => {
+      if (node.tagName === "img") toMedia(node);
     });
   };
 }
@@ -101,12 +178,15 @@ const markdownProcessor = unified()
   .use(remarkParse)
   .use(remarkGfm)
   .use(remarkToc, { heading: TOC_HEADING, tight: true })
-  .use(remarkRehype)
-  .use(rehypeSlug)
+  // Posts are written by the site owner, so raw HTML (e.g. an <iframe>) is allowed.
+  .use(remarkRehype, { allowDangerousHtml: true })
+  // Highlight before rehype-raw: re-parsing drops the code fence meta (title, {1-3}).
   .use(rehypePrettyCode, {
     theme: { light: "github-light", dark: "github-dark-dimmed" },
     keepBackground: false,
   })
+  .use(rehypeRaw)
+  .use(rehypeSlug)
   .use(rehypeCollapsibleToc)
   .use(rehypeArticleElements)
   .use(rehypeStringify);
