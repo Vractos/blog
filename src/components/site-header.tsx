@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { site, nav } from "@/lib/site";
-import { NavLinks } from "@/components/nav-links";
+import { site } from "@/lib/site";
+import { NavItems, NavLinks } from "@/components/nav-links";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
@@ -21,17 +21,7 @@ export function SiteHeader() {
         aria-label="Main"
         className="-mr-2 flex items-center gap-0.5 text-sm"
       >
-        <Suspense
-          fallback={nav.map(item => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-2 py-1.5 text-muted-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        >
+        <Suspense fallback={<NavItems pathname={null} />}>
           <NavLinks />
         </Suspense>
         <ThemeToggle />

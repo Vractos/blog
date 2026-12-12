@@ -13,15 +13,11 @@ export const metadata: Metadata = {
 export default async function PostsPage() {
   const [posts, tags] = await Promise.all([getPosts(), getTags()]);
 
-  const byYear = new Map<string, typeof posts>();
-  for (const post of posts) {
-    const year = getYear(post.pubDatetime);
-    byYear.set(year, [...(byYear.get(year) ?? []), post]);
-  }
+  const byYear = Map.groupBy(posts, post => getYear(post.pubDatetime));
 
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-[-0.04em]">Posts</h1>
+      <h1 className="page-title">Posts</h1>
       <p className="mt-3 text-muted-foreground">
         Everything I’ve written, newest first.
       </p>

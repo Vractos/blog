@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PostList } from "@/components/post-list";
 import { getPosts } from "@/lib/posts";
+import { site } from "@/lib/site";
 
 const RECENT = 5;
 
@@ -9,9 +10,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="max-w-xl">
-        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-          Notes on code, startups and the stuff in between.
-        </h1>
+        <h1 className="page-title sm:text-4xl">{site.tagline}</h1>
         <p className="mt-5 text-lg leading-8 text-pretty text-muted-foreground">
           I’m Paulo Vinicius, a developer and indie hacker. I write here about
           building software, running small bets, and life.

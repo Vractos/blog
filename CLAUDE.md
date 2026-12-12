@@ -7,4 +7,4 @@
 - Design is intentionally minimal: one narrow column (`max-w-2xl`), Geist for UI, Newsreader serif for article text, Geist Mono for dates and code, a single violet `--link` accent. Keep new UI within these tokens (`src/app/globals.css`).
 - Icons: Lucide only, `strokeWidth={1.5}`.
 - Paper MCP (`.mcp.json`) is available when Paper Desktop is running locally; use it to prototype layouts before coding them.
-- Run `pnpm lint`, `pnpm format:check` and `pnpm build` before committing.
+- Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check` and `pnpm build` before committing.

@@ -12,7 +12,7 @@ export default async function TagsPage() {
   const tags = await getTags();
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-[-0.04em]">Topics</h1>
+      <h1 className="page-title">Topics</h1>
       <ul className="mt-10 divide-y divide-dotted divide-rule">
         {tags.map(tag => (
           <li

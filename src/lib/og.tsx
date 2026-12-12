@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { site } from "@/lib/site";
+import { palette, site } from "@/lib/site";
 
 export const ogSize = { width: 1200, height: 630 };
 
@@ -22,8 +22,8 @@ export function ogImage({
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "80px 88px",
-        background: "#fdfdfc",
-        color: "#1f1f1e",
+        background: palette.paper,
+        color: palette.ink,
       }}
     >
       <div
@@ -49,7 +49,7 @@ export function ogImage({
           {title}
         </div>
         {subtitle && (
-          <div style={{ fontSize: 30, color: "#6b6b68", maxWidth: 960 }}>
+          <div style={{ fontSize: 30, color: palette.muted, maxWidth: 960 }}>
             {subtitle}
           </div>
         )}
@@ -58,14 +58,14 @@ export function ogImage({
         style={{
           display: "flex",
           justifyContent: "space-between",
-          borderTop: "2px dashed #cfcfcb",
+          borderTop: `2px dashed ${palette.rule}`,
           paddingTop: 28,
           fontSize: 26,
-          color: "#6b6b68",
+          color: palette.muted,
         }}
       >
         <span>{new URL(site.url).host}</span>
-        {cta && <span style={{ color: "#6d32d9" }}>{cta}</span>}
+        {cta && <span style={{ color: palette.link }}>{cta}</span>}
       </div>
     </div>,
     ogSize

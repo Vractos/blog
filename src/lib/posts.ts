@@ -19,6 +19,9 @@ import { site } from "@/lib/site";
 
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 
+/** This heading is filled in by remark-toc and shown collapsed. */
+const TOC_HEADING = "Table of contents";
+
 /** Frontmatter schema. Kept compatible with the old Astro posts. */
 const frontmatterSchema = z.object({
   title: z.string(),
@@ -27,7 +30,6 @@ const frontmatterSchema = z.object({
   modDatetime: z.coerce.date().nullish(),
   author: z.string().default(site.author),
   tags: z.array(z.string()).default(["others"]),
-  featured: z.boolean().optional(),
   draft: z.boolean().optional(),
   ogImage: z.string().optional(),
   canonicalURL: z.string().optional(),
@@ -35,38 +37,31 @@ const frontmatterSchema = z.object({
 
 export type PostMeta = z.infer<typeof frontmatterSchema> & {
   slug: string;
+  /** Site-relative URL of the post. */
+  path: `/posts/${string}`;
+  /** Social card: the frontmatter image, or a generated one. */
+  image: { url: string; generated: boolean };
   readingMinutes: number;
 };
-
-export type Post = PostMeta & { html: string };
 
 export function slugify(value: string) {
   return value
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
 
-/** Lazy-load images inside articles. */
-function rehypeLazyImages() {
+/** Lazy-load images and open external links in a new tab. */
+function rehypeArticleElements() {
   return (tree: Root) => {
     visit(tree, "element", (node: Element) => {
+      const href = node.properties.href;
       if (node.tagName === "img") {
         node.properties.loading = "lazy";
         node.properties.decoding = "async";
-      }
-    });
-  };
-}
-
-/** Open external links in a new tab. */
-function rehypeExternalLinks() {
-  return (tree: Root) => {
-    visit(tree, "element", (node: Element) => {
-      const href = node.properties?.href;
-      if (
+      } else if (
         node.tagName === "a" &&
         typeof href === "string" &&
         /^https?:/.test(href)
@@ -78,61 +73,67 @@ function rehypeExternalLinks() {
   };
 }
 
-/**
- * A "## Table of contents" heading (filled by remark-toc) becomes a
- * collapsed <details> so it doesn't push the article down.
- */
+/** Wraps the table of contents heading and its list in a <details>. */
 function rehypeCollapsibleToc() {
   return (tree: Root) => {
-    const children = tree.children;
-    for (let i = 0; i < children.length; i++) {
-      const node = children[i];
-      if (
-        node.type !== "element" ||
-        node.tagName !== "h2" ||
-        !/^table of contents$/i.test(toString(node).trim())
-      )
-        continue;
-      let j = i + 1;
-      while (j < children.length && children[j].type === "text") j++;
-      const list = children[j];
-      if (list?.type !== "element" || list.tagName !== "ul") continue;
-      const details: Element = {
-        type: "element",
-        tagName: "details",
-        properties: { className: ["toc"] },
-        children: [
-          {
-            type: "element",
-            tagName: "summary",
-            properties: {},
-            children: [{ type: "text", value: "Contents" }],
-          },
-          list,
-        ],
-      };
-      children.splice(i, j - i + 1, details);
-    }
+    const nodes = tree.children.filter(n => n.type === "element");
+    const index = nodes.findIndex(
+      n => n.tagName === "h2" && toString(n).trim() === TOC_HEADING
+    );
+    const list = nodes[index + 1];
+    if (index === -1 || list?.tagName !== "ul") return;
+    const summary: Element = {
+      type: "element",
+      tagName: "summary",
+      properties: {},
+      children: [{ type: "text", value: "Contents" }],
+    };
+    Object.assign(nodes[index], {
+      tagName: "details",
+      properties: { className: ["toc"] },
+      children: [summary, list],
+    });
+    tree.children.splice(tree.children.indexOf(list), 1);
   };
 }
 
-async function renderMarkdown(markdown: string) {
-  const file = await unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkToc, { heading: "table of contents", tight: true })
-    .use(remarkRehype)
-    .use(rehypeSlug)
-    .use(rehypePrettyCode, {
-      theme: { light: "github-light", dark: "github-dark-dimmed" },
-      keepBackground: false,
-    })
-    .use(rehypeCollapsibleToc)
-    .use(rehypeLazyImages)
-    .use(rehypeExternalLinks)
-    .use(rehypeStringify)
-    .process(markdown);
-  return String(file);
+const markdownProcessor = unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkToc, { heading: TOC_HEADING, tight: true })
+  .use(remarkRehype)
+  .use(rehypeSlug)
+  .use(rehypePrettyCode, {
+    theme: { light: "github-light", dark: "github-dark-dimmed" },
+    keepBackground: false,
+  })
+  .use(rehypeCollapsibleToc)
+  .use(rehypeArticleElements)
+  .use(rehypeStringify);
+
+async function readSource(slug: string) {
+  return matter(await readFile(path.join(POSTS_DIR, `${slug}.md`), "utf8"));
+}
+
+async function readMeta(slug: string): Promise<PostMeta> {
+  const { data, content } = await readSource(slug);
+  const parsed = frontmatterSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid frontmatter in content/posts/${slug}.md:\n${z.prettifyError(parsed.error)}`
+    );
+  }
+  const words = content.split(/\s+/).filter(Boolean).length;
+  const { ogImage } = parsed.data;
+  return {
+    ...parsed.data,
+    slug,
+    path: `/posts/${slug}` as const,
+    image: ogImage
+      ? { url: ogImage, generated: false }
+      : { url: `/og/${slug}`, generated: true },
+    readingMinutes: Math.max(1, Math.round(words / 230)),
+  };
 }
 
 function isPublished(meta: PostMeta) {
@@ -141,34 +142,23 @@ function isPublished(meta: PostMeta) {
   return meta.pubDatetime.getTime() <= Date.now();
 }
 
-async function readPost(filename: string): Promise<Post> {
-  const raw = await readFile(path.join(POSTS_DIR, filename), "utf8");
-  const { data, content } = matter(raw);
-  const parsed = frontmatterSchema.safeParse(data);
-  if (!parsed.success) {
-    throw new Error(
-      `Invalid frontmatter in content/posts/${filename}:\n${z.prettifyError(parsed.error)}`
-    );
-  }
-  const words = content.split(/\s+/).filter(Boolean).length;
-  return {
-    ...parsed.data,
-    slug: filename.replace(/\.mdx?$/, ""),
-    readingMinutes: Math.max(1, Math.round(words / 230)),
-    html: await renderMarkdown(content),
-  };
-}
-
-/** All published posts, newest first. */
-export async function getPosts(): Promise<Post[]> {
+/** All published posts (metadata only), newest first. */
+export async function getPosts(): Promise<PostMeta[]> {
   "use cache";
-  const files = (await readdir(POSTS_DIR)).filter(
-    f => /\.mdx?$/.test(f) && !f.startsWith("_")
-  );
-  const posts = await Promise.all(files.map(readPost));
+  const slugs = (await readdir(POSTS_DIR))
+    .filter(f => f.endsWith(".md") && !f.startsWith("_"))
+    .map(f => f.slice(0, -3));
+  const posts = await Promise.all(slugs.map(readMeta));
   return posts
     .filter(isPublished)
     .sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());
+}
+
+/** Rendered article HTML. Only the post page needs it. */
+export async function getPostHtml(slug: string) {
+  "use cache";
+  const { content } = await readSource(slug);
+  return String(await markdownProcessor.process(content));
 }
 
 export async function getPost(slug: string) {

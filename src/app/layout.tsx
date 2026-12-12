@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { themeScript } from "@/components/theme-toggle";
-import { site } from "@/lib/site";
+import { themeScript } from "@/lib/theme";
+import { palette, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -14,12 +13,6 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -45,8 +38,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfdfc" },
-    { media: "(prefers-color-scheme: dark)", color: "#19191a" },
+    { media: "(prefers-color-scheme: light)", color: palette.paper },
+    { media: "(prefers-color-scheme: dark)", color: palette.paperDark },
   ],
 };
 
@@ -55,11 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={site.lang}
       suppressHydrationWarning
-      className={cn(
-        geistSans.variable,
-        geistMono.variable,
-        newsreader.variable
-      )}
+      className={cn(geistSans.variable, geistMono.variable)}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -71,15 +60,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <TooltipProvider>
-          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6">
-            <SiteHeader />
-            <main id="main" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
-        </TooltipProvider>
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6">
+          <SiteHeader />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </div>
         <Analytics />
       </body>
       <GoogleAnalytics gaId={site.googleAnalyticsId} />

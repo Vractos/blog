@@ -35,9 +35,7 @@ export default async function TagPage({ params }: PageProps<"/tags/[tag]">) {
       <Link href="/tags" className="text-sm text-muted-foreground ink-link">
         All topics
       </Link>
-      <h1 className="mt-6 text-3xl font-semibold tracking-[-0.04em]">
-        #{tag.name}
-      </h1>
+      <h1 className="mt-6 page-title">#{tag.name}</h1>
       <div className="mt-12">
         <PostList posts={posts} />
       </div>

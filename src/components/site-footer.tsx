@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="mt-auto pt-24 pb-12 text-sm text-muted-foreground">
       <div className="flex flex-col gap-4 border-t border-dotted border-rule pt-6 sm:flex-row sm:items-center sm:justify-between">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
-          {socials.map(link => (
+          {Object.values(socials).map(link => (
             <li key={link.label}>
               <a
                 href={link.href}

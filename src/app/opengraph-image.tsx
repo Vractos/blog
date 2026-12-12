@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 export default function Image() {
   return ogImage({
-    title: "Notes on code, startups and the stuff in between.",
+    title: site.tagline,
     subtitle: site.description,
   });
 }

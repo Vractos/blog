@@ -2,13 +2,8 @@ import Link from "next/link";
 import type { PostMeta } from "@/lib/posts";
 import { formatShortDate } from "@/lib/format";
 
-type Props = {
-  posts: PostMeta[];
-  showDescription?: boolean;
-};
-
-/** Date in a fixed column, title beside it, optional summary underneath. */
-export function PostList({ posts, showDescription = true }: Props) {
+/** Date in a fixed column, title beside it, summary underneath. */
+export function PostList({ posts }: { posts: PostMeta[] }) {
   if (posts.length === 0) {
     return <p className="text-muted-foreground">Nothing published here yet.</p>;
   }
@@ -25,16 +20,14 @@ export function PostList({ posts, showDescription = true }: Props) {
             </time>
             <div className="min-w-0">
               <Link
-                href={`/posts/${post.slug}`}
+                href={post.path}
                 className="font-medium tracking-tight text-balance ink-link"
               >
                 {post.title}
               </Link>
-              {showDescription && (
-                <p className="mt-1.5 text-sm leading-6 text-pretty text-muted-foreground">
-                  {post.description}
-                </p>
-              )}
+              <p className="mt-1.5 text-sm leading-6 text-pretty text-muted-foreground">
+                {post.description}
+              </p>
             </div>
           </div>
         </li>

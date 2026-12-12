@@ -114,6 +114,11 @@
   }
 }
 
+/* Shared page heading. */
+@utility page-title {
+  @apply text-3xl font-semibold tracking-[-0.04em] text-balance;
+}
+
 /* A quiet link: dotted underline that firms up on hover. */
 @utility ink-link {
   text-decoration-line: underline;
@@ -152,10 +157,6 @@
     }
     & h4 {
       @apply mt-8 text-base;
-    }
-    /* Empty headings (e.g. a stray "##") should not leave a gap. */
-    & :is(h2, h3, h4):empty {
-      display: none;
     }
     & :is(h2, h3, h4) + * {
       margin-top: 0.75em;
@@ -227,9 +228,6 @@
   }
 
   /* Shiki dual-theme output from rehype-pretty-code. */
-  .prose pre [data-line] {
-    color: var(--shiki-light);
-  }
   .prose pre span {
     color: var(--shiki-light);
   }

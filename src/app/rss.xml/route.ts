@@ -1,5 +1,5 @@
 import { getPosts } from "@/lib/posts";
-import { site } from "@/lib/site";
+import { absoluteUrl, site } from "@/lib/site";
 
 const escape = (s: string) =>
   s
@@ -12,7 +12,7 @@ export async function GET() {
   const posts = await getPosts();
   const items = posts
     .map(post => {
-      const url = new URL(`/posts/${post.slug}`, site.url).href;
+      const url = absoluteUrl(post.path);
       return `    <item>
       <title>${escape(post.title)}</title>
       <link>${url}</link>

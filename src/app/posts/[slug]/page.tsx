@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getPost, getPosts, slugify } from "@/lib/posts";
+import { getPost, getPostHtml, getPosts, slugify } from "@/lib/posts";
 import { formatLongDate } from "@/lib/format";
-import { site } from "@/lib/site";
+import { newsreader } from "@/lib/fonts";
+import { ogSize } from "@/lib/og";
+import { absoluteUrl, site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const posts = await getPosts();
@@ -14,36 +17,48 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/posts/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const result = await getPost(slug);
+  const result = await getPost((await params).slug);
   if (!result) return {};
   const { post } = result;
-  const image = post.ogImage ?? `/og/${post.slug}`;
+  // Only the generated card has a known size.
+  const image = {
+    url: post.image.url,
+    alt: post.title,
+    ...(post.image.generated && ogSize),
+  };
   return {
     title: post.title,
     description: post.description,
     authors: [{ name: post.author }],
-    alternates: { canonical: post.canonicalURL ?? `/posts/${post.slug}` },
+    alternates: { canonical: post.canonicalURL ?? post.path },
     openGraph: {
       type: "article",
       title: post.title,
       description: post.description,
-      url: `/posts/${post.slug}`,
+      url: post.path,
       publishedTime: post.pubDatetime.toISOString(),
       modifiedTime: post.modDatetime?.toISOString(),
       authors: [post.author],
       tags: post.tags,
-      images: [{ url: image, width: 1200, height: 630, alt: post.title }],
+      images: [image],
     },
     twitter: { card: "summary_large_image", images: [image] },
   };
 }
 
+function Separator() {
+  return (
+    <span className="mx-2" aria-hidden>
+      /
+    </span>
+  );
+}
+
 export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
-  const { slug } = await params;
-  const result = await getPost(slug);
+  const result = await getPost((await params).slug);
   if (!result) notFound();
   const { post, newer, older } = result;
+  const html = await getPostHtml(post.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -52,13 +67,18 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
     description: post.description,
     datePublished: post.pubDatetime.toISOString(),
     ...(post.modDatetime && { dateModified: post.modDatetime.toISOString() }),
-    image: new URL(post.ogImage ?? `/og/${post.slug}`, site.url).href,
-    url: new URL(`/posts/${post.slug}`, site.url).href,
+    image: absoluteUrl(post.image.url),
+    url: absoluteUrl(post.path),
     author: [{ "@type": "Person", name: post.author, url: site.url }],
   };
 
+  const siblings = [
+    { label: "Previous", post: older, className: "" },
+    { label: "Next", post: newer, className: "sm:col-start-2 sm:text-right" },
+  ];
+
   return (
-    <article>
+    <article className={newsreader.variable}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -79,22 +99,18 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
       </Link>
 
       <header className="mt-8 mb-12">
-        <h1 className="text-3xl leading-tight font-semibold tracking-[-0.04em] text-balance sm:text-[2.5rem]">
+        <h1 className="page-title leading-tight sm:text-[2.5rem]">
           {post.title}
         </h1>
         <p className="mt-4 text-sm text-muted-foreground">
           <time dateTime={post.pubDatetime.toISOString()}>
             {formatLongDate(post.pubDatetime)}
           </time>
-          <span className="mx-2" aria-hidden>
-            /
-          </span>
+          <Separator />
           {post.readingMinutes} min read
           {post.modDatetime && (
             <>
-              <span className="mx-2" aria-hidden>
-                /
-              </span>
+              <Separator />
               Updated{" "}
               <time dateTime={post.modDatetime.toISOString()}>
                 {formatLongDate(post.modDatetime)}
@@ -104,7 +120,7 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
         </p>
       </header>
 
-      <div className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+      <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
 
       <footer className="mt-16 space-y-10 text-sm">
         {post.tags.length > 0 && (
@@ -124,26 +140,20 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
             aria-label="More posts"
             className="grid gap-6 border-t border-dotted border-rule pt-6 sm:grid-cols-2"
           >
-            {older ? (
-              <Link href={`/posts/${older.slug}`} className="group">
-                <span className="text-muted-foreground">Previous</span>
-                <span className="mt-1 block font-medium text-balance group-hover:underline">
-                  {older.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {newer && (
-              <Link
-                href={`/posts/${newer.slug}`}
-                className="group sm:text-right"
-              >
-                <span className="text-muted-foreground">Next</span>
-                <span className="mt-1 block font-medium text-balance group-hover:underline">
-                  {newer.title}
-                </span>
-              </Link>
+            {siblings.map(
+              ({ label, post: sibling, className }) =>
+                sibling && (
+                  <Link
+                    key={label}
+                    href={sibling.path}
+                    className={cn("group", className)}
+                  >
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="mt-1 block font-medium text-balance group-hover:underline">
+                      {sibling.title}
+                    </span>
+                  </Link>
+                )
             )}
           </nav>
         )}
