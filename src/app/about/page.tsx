@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { newsreader } from "@/lib/fonts";
 import { socials } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,7 +11,7 @@ export default function AboutPage() {
   return (
     <>
       <h1 className="page-title">About</h1>
-      <div className={`prose mt-10 ${newsreader.variable}`}>
+      <div className="prose mt-10 font-sans text-lg leading-8">
         <p>
           Hi, I’m Paulo Vinicius. This is my personal blog, where I write about
           coding, startups, and life.
