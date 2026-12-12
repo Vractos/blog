@@ -7,13 +7,12 @@ import { Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { NAV, SITE } from "@/lib/site";
 
 function isActive(pathname: string, href: string): boolean {
@@ -64,51 +63,52 @@ export function Header() {
         </nav>
 
         <div className="flex items-center md:hidden">
-          <Sheet key={pathname} open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
+          <DropdownMenu
+            key={pathname}
+            open={open}
+            onOpenChange={setOpen}
+            modal={false}
+          >
+            <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Open menu"
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Menu />
               </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[min(100%,18rem)] gap-0 border-border bg-background p-0"
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              sideOffset={8}
+              className="min-w-44 rounded-lg border border-border bg-background p-1.5 shadow-sm ring-0"
             >
-              <SheetHeader className="border-b border-border px-4 py-4">
-                <SheetTitle className="text-left text-base font-semibold tracking-tight text-foreground">
-                  Menu
-                </SheetTitle>
-              </SheetHeader>
-              <nav
-                className="flex flex-1 flex-col gap-1 px-2 py-3"
-                aria-label="Mobile"
+              {NAV.map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
+                  <DropdownMenuItem key={item.href} asChild>
+                    <Link
+                      href={item.href}
+                      className={`cursor-pointer px-2.5 py-2 ${navClass(active)}`}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuSeparator className="bg-border" />
+              <DropdownMenuItem
+                onSelect={(event) => event.preventDefault()}
+                className="flex items-center justify-between gap-4 px-2.5 py-1.5 focus:bg-transparent"
               >
-                {NAV.map((item) => {
-                  const active = isActive(pathname, item.href);
-                  return (
-                    <SheetClose asChild key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={`rounded-md px-3 py-2.5 ${navClass(active)}`}
-                        aria-current={active ? "page" : undefined}
-                      >
-                        {item.label}
-                      </Link>
-                    </SheetClose>
-                  );
-                })}
-              </nav>
-              <div className="mt-auto flex items-center justify-between border-t border-border px-4 py-3">
                 <span className="text-sm text-muted-foreground">Theme</span>
                 <ThemeToggle />
-              </div>
-            </SheetContent>
-          </Sheet>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

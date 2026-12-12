@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Radix open/closed state variants used by shadcn Sheet */
+/* Radix open/closed state variants used by shadcn overlays */
 @custom-variant data-open {
   &:where([data-state="open"]),
   &:where([data-open]:not([data-open="false"])) {
