@@ -40,7 +40,6 @@ ogImage: /images/cover.jpg # optional, otherwise a card is generated
   or Vimeo link becomes an embedded player. Raw HTML (e.g. an `<iframe>`) also works.
 - Code fences support a file name, highlighted lines and line numbers:
   ` ```ts title="file.ts" {2-3} showLineNumbers `.
-- `content/posts/formatting-reference.md` shows every supported format.
 - A `## Table of contents` heading is filled in automatically and shown collapsed.
 - Posts with a future `pubDatetime` stay hidden until that time (rechecked every 15 minutes).
 
