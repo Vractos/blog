@@ -25,12 +25,12 @@ export function ProjectRow({ project }: { project: Project }) {
           href={action.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 text-sm font-medium leading-[18px] text-accent"
+          className="shrink-0 text-sm font-medium leading-[18px] text-primary"
         >
           {action.label}
         </a>
       </div>
-      <p className="text-[15px] leading-[22px] text-muted">{project.note}</p>
+      <p className="text-[15px] leading-[22px] text-muted-foreground">{project.note}</p>
     </article>
   );
 }

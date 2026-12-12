@@ -132,8 +132,8 @@ export function SocialIcons({
 
   const colorClass =
     variant === "footer"
-      ? "text-muted hover:text-accent"
-      : "text-foreground hover:text-accent";
+      ? "text-muted-foreground hover:text-primary"
+      : "text-foreground hover:text-primary";
 
   return (
     <div className="flex items-center gap-1">
@@ -157,7 +157,7 @@ export function SocialIcons({
 export function FindMeOn() {
   return (
     <div className="flex items-center gap-3 pt-2">
-      <span className="shrink-0 text-sm leading-[18px] text-muted">
+      <span className="shrink-0 text-sm leading-[18px] text-muted-foreground">
         Find me on
       </span>
       <SocialIcons variant="profile" />

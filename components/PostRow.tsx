@@ -7,7 +7,7 @@ export function PostRow({ post }: { post: PostMeta }) {
     <article className="flex flex-col gap-2 border-t border-border py-7 sm:flex-row sm:gap-7">
       <time
         dateTime={post.pubDatetime.toISOString()}
-        className="w-[118px] shrink-0 text-sm leading-[22px] text-muted tabular-nums"
+        className="w-[118px] shrink-0 text-sm leading-[22px] text-muted-foreground tabular-nums"
       >
         {formatPostDate(post.pubDatetime)}
       </time>
@@ -18,7 +18,7 @@ export function PostRow({ post }: { post: PostMeta }) {
         >
           {post.title}
         </Link>
-        <p className="text-[15px] leading-[22px] text-muted">{post.description}</p>
+        <p className="text-[15px] leading-[22px] text-muted-foreground">{post.description}</p>
       </div>
     </article>
   );

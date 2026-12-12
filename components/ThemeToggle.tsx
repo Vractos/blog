@@ -57,7 +57,7 @@ export function ThemeToggle() {
     <button
       type="button"
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="relative inline-flex size-9 shrink-0 items-center justify-center text-muted transition-colors hover:text-foreground"
+      className="relative inline-flex size-9 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
       onClick={() => applyTheme(isDark ? "light" : "dark")}
     >
       <Sun

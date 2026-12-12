@@ -10,7 +10,7 @@ export default function HomePage() {
   return (
     <>
       <section className="flex flex-col gap-5 pb-14">
-        <p className="text-xs font-medium tracking-wide text-accent uppercase">
+        <p className="text-xs font-medium tracking-wide text-primary uppercase">
           Coding, startups, and life
         </p>
         <h1 className="text-[40px] font-bold tracking-tight leading-12 text-foreground">
@@ -32,7 +32,7 @@ export default function HomePage() {
         <div className="pt-7">
           <Link
             href="/posts"
-            className="text-[15px] font-medium leading-[18px] text-accent underline decoration-1"
+            className="text-[15px] font-medium leading-[18px] text-primary underline decoration-1"
           >
             All writing →
           </Link>

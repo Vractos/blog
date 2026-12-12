@@ -1,12 +1,24 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Radix open/closed state variants used by shadcn Sheet */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
 
 @theme {
-  --color-background: #f6f1e7;
-  --color-foreground: #1a1d21;
-  --color-muted: #5c6470;
-  --color-border: #e4ddd0;
-  --color-accent: #1d4e89;
-
   --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
@@ -28,49 +40,107 @@
   --container-prose: 42rem;
 }
 
+/* Paper + ink mapped onto shadcn semantic tokens */
 :root {
   color-scheme: light;
+  --background: #f6f1e7;
+  --foreground: #1a1d21;
+  --card: #f6f1e7;
+  --card-foreground: #1a1d21;
+  --popover: #f6f1e7;
+  --popover-foreground: #1a1d21;
+  --primary: #1d4e89;
+  --primary-foreground: #f6f1e7;
+  --secondary: #efe8dc;
+  --secondary-foreground: #1a1d21;
+  --muted: #efe8dc;
+  --muted-foreground: #5c6470;
+  --accent: #efe8dc;
+  --accent-foreground: #1a1d21;
+  --destructive: #b42318;
+  --border: #e4ddd0;
+  --input: #e4ddd0;
+  --ring: #1d4e89;
+  --radius: 0.5rem;
 }
 
-html.dark {
+.dark {
   color-scheme: dark;
-  --color-background: #0e1013;
-  --color-foreground: #e8eaed;
-  --color-muted: #9aa0a6;
-  --color-border: #2a2f36;
-  --color-accent: #6b9bd1;
+  --background: #0e1013;
+  --foreground: #e8eaed;
+  --card: #0e1013;
+  --card-foreground: #e8eaed;
+  --popover: #0e1013;
+  --popover-foreground: #e8eaed;
+  --primary: #6b9bd1;
+  --primary-foreground: #0e1013;
+  --secondary: #1a1f26;
+  --secondary-foreground: #e8eaed;
+  --muted: #1a1f26;
+  --muted-foreground: #9aa0a6;
+  --accent: #1a1f26;
+  --accent-foreground: #e8eaed;
+  --destructive: #f97066;
+  --border: #2a2f36;
+  --input: #2a2f36;
+  --ring: #6b9bd1;
 }
 
-html {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: var(--font-sans);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  html {
+    @apply bg-background font-sans text-foreground;
+  }
 
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  body {
+    @apply m-0 min-h-screen bg-background text-foreground antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 .prose {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--color-foreground);
+  color: var(--foreground);
 }
 
 .prose > * + * {
@@ -98,7 +168,7 @@ button:focus-visible {
 }
 
 .prose a {
-  color: var(--color-accent);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -115,8 +185,8 @@ button:focus-visible {
 .prose blockquote {
   margin: 0;
   padding-left: 1rem;
-  border-left: 3px solid var(--color-accent);
-  color: var(--color-muted);
+  border-left: 3px solid var(--primary);
+  color: var(--muted-foreground);
 }
 
 .prose table {
@@ -129,13 +199,13 @@ button:focus-visible {
 
 .prose th,
 .prose td {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--border);
   padding: 0.5rem 0.75rem;
   text-align: left;
 }
 
 .prose th {
-  color: var(--color-muted);
+  color: var(--muted-foreground);
   font-weight: 500;
 }
 
@@ -144,7 +214,7 @@ button:focus-visible {
   font-size: 0.9em;
   padding: 0.15em 0.35em;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--color-muted) 15%, transparent);
+  background: color-mix(in srgb, var(--muted-foreground) 15%, transparent);
 }
 
 .prose .post-figure {
@@ -166,7 +236,7 @@ button:focus-visible {
 .prose .post-figure figcaption {
   max-width: 50ch;
   text-align: center;
-  color: var(--color-muted);
+  color: var(--muted-foreground);
   font-size: 0.8125rem;
   line-height: 1.25rem;
 }
@@ -232,4 +302,3 @@ button:focus-visible {
   padding: 0;
   border-radius: 0;
 }
-

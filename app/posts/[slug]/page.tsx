@@ -55,7 +55,7 @@ export default async function PostPage({ params }: PostPageProps) {
       <div className="pb-8">
         <Link
           href="/posts"
-          className="text-sm leading-[18px] text-muted transition-colors hover:text-accent"
+          className="text-sm leading-[18px] text-muted-foreground transition-colors hover:text-primary"
         >
           ← Writing
         </Link>
@@ -67,7 +67,7 @@ export default async function PostPage({ params }: PostPageProps) {
         </h1>
         <time
           dateTime={post.pubDatetime.toISOString()}
-          className="text-[13px] leading-4 text-muted"
+          className="text-[13px] leading-4 text-muted-foreground"
         >
           {formatPostDate(post.pubDatetime)}
         </time>
@@ -82,7 +82,7 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="flex w-[48%] flex-col gap-1">
           {previous ? (
             <>
-              <span className="text-[13px] leading-4 text-muted">
+              <span className="text-[13px] leading-4 text-muted-foreground">
                 ← Previous
               </span>
               <Link
@@ -97,7 +97,7 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="flex w-[48%] flex-col items-end gap-1 text-right">
           {next ? (
             <>
-              <span className="text-[13px] leading-4 text-muted">Next →</span>
+              <span className="text-[13px] leading-4 text-muted-foreground">Next →</span>
               <Link
                 href={`/posts/${next.slug}`}
                 className="text-sm font-medium leading-[18px] text-foreground"

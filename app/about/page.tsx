@@ -16,7 +16,7 @@ export default function AboutPage() {
   return (
     <>
       <section className="flex flex-col gap-4 pb-7">
-        <p className="text-xs font-medium tracking-wide text-accent uppercase">
+        <p className="text-xs font-medium tracking-wide text-primary uppercase">
           About
         </p>
         <h1 className="text-[40px] font-bold tracking-tight leading-12 text-foreground">
@@ -50,7 +50,7 @@ export default function AboutPage() {
           <a
             href="/cv/paulo-vinicius.pdf"
             download
-            className="text-sm font-medium leading-[18px] text-accent"
+            className="text-sm font-medium leading-[18px] text-primary"
           >
             Download CV (PDF) ↗
           </a>
@@ -63,12 +63,12 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold tracking-tight leading-[30px] text-foreground">
             Stuff I made for fun
           </h2>
-          <p className="text-[15px] leading-6 text-muted">
+          <p className="text-[15px] leading-6 text-muted-foreground">
             A casual list of side projects and experiments — not a portfolio.
           </p>
           <Link
             href="/projects"
-            className="text-sm font-medium leading-[18px] text-accent"
+            className="text-sm font-medium leading-[18px] text-primary"
           >
             See projects →
           </Link>
