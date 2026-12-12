@@ -1,0 +1,13 @@
+import { ogImage, ogSize } from "@/lib/og";
+import { site } from "@/lib/site";
+
+export const alt = site.title;
+export const size = ogSize;
+export const contentType = "image/png";
+
+export default function Image() {
+  return ogImage({
+    title: site.tagline,
+    subtitle: site.description,
+  });
+}

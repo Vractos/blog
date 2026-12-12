@@ -1,0 +1,246 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens
+ * Neutral ink on near-white paper, one violet accent kept from the old site
+ * and used only for links, focus and selection.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-rule: var(--rule);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-newsreader);
+  --font-heading: var(--font-geist-sans);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+  --background: #fdfdfc;
+  --foreground: #1f1f1e;
+  --card: #fdfdfc;
+  --card-foreground: #1f1f1e;
+  --popover: #ffffff;
+  --popover-foreground: #1f1f1e;
+  --primary: #1f1f1e;
+  --primary-foreground: #fdfdfc;
+  --secondary: #f2f2f0;
+  --secondary-foreground: #1f1f1e;
+  --muted: #f2f2f0;
+  --muted-foreground: #6b6b68;
+  --accent: #f2f2f0;
+  --accent-foreground: #1f1f1e;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e6e6e3;
+  --input: #e6e6e3;
+  --ring: #7c3aed;
+  --link: #6d32d9;
+  --rule: #cfcfcb;
+  --radius: 0.5rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #19191a;
+  --foreground: #e7e7e4;
+  --card: #19191a;
+  --card-foreground: #e7e7e4;
+  --popover: #222223;
+  --popover-foreground: #e7e7e4;
+  --primary: #e7e7e4;
+  --primary-foreground: #19191a;
+  --secondary: #262627;
+  --secondary-foreground: #e7e7e4;
+  --muted: #262627;
+  --muted-foreground: #9b9b97;
+  --accent: #262627;
+  --accent-foreground: #e7e7e4;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #2e2e30;
+  --input: #2e2e30;
+  --ring: #b794ff;
+  --link: #c0a3ff;
+  --rule: #444446;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans antialiased;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background-color: color-mix(in srgb, var(--link) 22%, transparent);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Shared page heading. */
+@utility page-title {
+  @apply text-3xl font-semibold tracking-[-0.04em] text-balance;
+}
+
+/* A quiet link: dotted underline that firms up on hover. */
+@utility ink-link {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms;
+  &:hover {
+    text-decoration-style: solid;
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Long-form article styles. Serif body, sans headings, mono code. */
+@layer components {
+  .prose {
+    @apply font-serif text-[1.1875rem] leading-[1.7] text-foreground;
+    font-optical-sizing: auto;
+    max-width: 65ch;
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+    & h2,
+    & h3,
+    & h4 {
+      @apply font-sans font-semibold tracking-tight text-foreground;
+      scroll-margin-top: 2rem;
+    }
+    & h2 {
+      @apply mt-12 text-xl;
+    }
+    & h3 {
+      @apply mt-10 text-lg;
+    }
+    & h4 {
+      @apply mt-8 text-base;
+    }
+    & :is(h2, h3, h4) + * {
+      margin-top: 0.75em;
+    }
+    & a {
+      @apply text-link ink-link;
+      text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
+    }
+    & strong {
+      @apply font-semibold;
+    }
+    & ul,
+    & ol {
+      padding-inline-start: 1.25em;
+    }
+    & ul {
+      list-style-type: disc;
+    }
+    & ol {
+      list-style-type: decimal;
+    }
+    & li + li {
+      margin-top: 0.4em;
+    }
+    & li::marker {
+      @apply text-muted-foreground;
+    }
+    & blockquote {
+      @apply border-l border-rule pl-5 text-muted-foreground italic;
+    }
+    & hr {
+      @apply my-12 border-0 border-t border-dotted border-rule;
+    }
+    & img {
+      @apply mx-auto h-auto max-w-full rounded-md;
+    }
+    & figure,
+    & p:has(> img:only-child) {
+      margin-block: 2em;
+    }
+    & :not(pre) > code {
+      @apply rounded bg-muted px-[0.3em] py-[0.1em] font-mono text-[0.82em];
+    }
+    & pre {
+      @apply overflow-x-auto rounded-md border bg-muted/50 px-4 py-3 font-mono text-[0.85rem] leading-relaxed;
+    }
+    & details.toc {
+      @apply font-sans text-[0.9375rem];
+      & summary {
+        @apply w-fit cursor-pointer text-muted-foreground transition-colors select-none hover:text-foreground;
+      }
+      & ul {
+        @apply mt-3 list-none border-l border-dotted border-rule pl-4;
+      }
+      & ul ul {
+        @apply mt-1 border-0 pl-3;
+      }
+      & a {
+        @apply text-foreground;
+      }
+    }
+    & table {
+      @apply w-full font-sans text-sm;
+    }
+    & th,
+    & td {
+      @apply border-b px-2 py-1.5 text-left;
+    }
+  }
+
+  /* Shiki dual-theme output from rehype-pretty-code. */
+  .prose pre span {
+    color: var(--shiki-light);
+  }
+  .dark .prose pre span {
+    color: var(--shiki-dark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
