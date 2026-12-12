@@ -11,9 +11,13 @@ export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
+type PostPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
 export async function generateMetadata({
   params,
-}: PageProps<"/posts/[slug]">): Promise<Metadata> {
+}: PostPageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) {
@@ -37,9 +41,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function PostPage({
-  params,
-}: PageProps<"/posts/[slug]">) {
+export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) {
