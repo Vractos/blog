@@ -2,17 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Menu } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { NAV, SITE } from "@/lib/site";
 
 function isActive(pathname: string, href: string): boolean {
@@ -28,9 +20,48 @@ function navClass(active: boolean): string {
     : "text-sm font-medium leading-[18px] text-muted-foreground transition-colors hover:text-foreground";
 }
 
+function mobileNavClass(active: boolean): string {
+  return active
+    ? "text-lg font-medium text-foreground"
+    : "text-lg font-medium text-muted-foreground transition-colors hover:text-foreground";
+}
+
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
+  const panelId = useId();
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const wasOpen = useRef(false);
+
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) {
+      wasOpen.current = false;
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+
+    if (!wasOpen.current) {
+      firstLinkRef.current?.focus();
+      wasOpen.current = true;
+    }
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
     <header className="pb-12">
@@ -62,53 +93,57 @@ export function Header() {
           <ThemeToggle />
         </nav>
 
-        <div className="flex items-center md:hidden">
-          <DropdownMenu
-            key={pathname}
-            open={open}
-            onOpenChange={setOpen}
-            modal={false}
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls={panelId}
+            className="inline-flex size-9 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+            onClick={() => setOpen((value) => !value)}
           >
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={open ? "Close menu" : "Open menu"}
-                aria-expanded={open}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <Menu />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              sideOffset={8}
-              className="min-w-44 rounded-lg border border-border bg-background p-1.5 shadow-sm ring-0"
-            >
-              {NAV.map((item) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <DropdownMenuItem key={item.href} asChild>
-                    <Link
-                      href={item.href}
-                      className={`cursor-pointer px-2.5 py-2 ${navClass(active)}`}
-                      aria-current={active ? "page" : undefined}
-                    >
-                      {item.label}
-                    </Link>
-                  </DropdownMenuItem>
-                );
-              })}
-              <DropdownMenuSeparator className="bg-border" />
-              <DropdownMenuItem
-                onSelect={(event) => event.preventDefault()}
-                className="flex items-center justify-between gap-4 px-2.5 py-1.5 focus:bg-transparent"
-              >
-                <span className="text-sm text-muted-foreground">Theme</span>
-                <ThemeToggle />
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            {open ? (
+              <X aria-hidden size={20} strokeWidth={1.5} />
+            ) : (
+              <Menu aria-hidden size={20} strokeWidth={1.5} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`grid md:hidden ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        } transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none`}
+      >
+        <div className="overflow-hidden">
+          <nav
+            id={panelId}
+            aria-label="Mobile"
+            aria-hidden={!open}
+            inert={!open ? true : undefined}
+            className={`mt-6 border-t border-border ${
+              open ? "opacity-100" : "opacity-0"
+            } transition-opacity duration-200 ease-out motion-reduce:transition-none`}
+          >
+            {NAV.map((item, index) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  ref={index === 0 ? firstLinkRef : undefined}
+                  href={item.href}
+                  className={`block border-b border-border py-4 last:border-b-0 ${mobileNavClass(active)}`}
+                  aria-current={active ? "page" : undefined}
+                  tabIndex={open ? undefined : -1}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </div>
     </header>
