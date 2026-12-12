@@ -22,7 +22,7 @@ pnpm dev
 ## Content
 
 - Posts: `content/posts/*.md` (frontmatter + Markdown)
-- Projects: `content/projects.ts` (placeholders marked)
+- Projects: `content/projects.ts` (placeholders; gated by `SHOW_PROJECTS` in `lib/site.ts`)
 - Experience: `content/experience.ts` (placeholders marked)
 - CV: `public/cv/paulo-vinicius.pdf` (placeholder PDF)
 

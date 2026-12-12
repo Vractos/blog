@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExperienceTimeline } from "@/components/ExperienceTimeline";
 import { FindMeOn } from "@/components/SocialIcons";
 import { getExperience } from "@/content/experience";
+import { SHOW_PROJECTS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -57,20 +58,22 @@ export default function AboutPage() {
         <ExperienceTimeline items={items} />
       </section>
 
-      <section className="flex flex-col gap-2 pt-10 pb-2">
-        <h2 className="text-2xl font-bold tracking-tight leading-[30px] text-foreground">
-          Stuff I made for fun
-        </h2>
-        <p className="text-[15px] leading-6 text-muted">
-          A casual list of side projects and experiments — not a portfolio.
-        </p>
-        <Link
-          href="/projects"
-          className="text-sm font-medium leading-[18px] text-accent"
-        >
-          See projects →
-        </Link>
-      </section>
+      {SHOW_PROJECTS ? (
+        <section className="flex flex-col gap-2 pt-10 pb-2">
+          <h2 className="text-2xl font-bold tracking-tight leading-[30px] text-foreground">
+            Stuff I made for fun
+          </h2>
+          <p className="text-[15px] leading-6 text-muted">
+            A casual list of side projects and experiments — not a portfolio.
+          </p>
+          <Link
+            href="/projects"
+            className="text-sm font-medium leading-[18px] text-accent"
+          >
+            See projects →
+          </Link>
+        </section>
+      ) : null}
     </>
   );
 }

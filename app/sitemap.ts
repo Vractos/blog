@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/lib/posts";
-import { SITE } from "@/lib/site";
+import { NAV, SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllPosts().map((post) => ({
@@ -17,24 +17,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
-    {
-      url: `${SITE.website}/posts`,
+    ...NAV.map((item) => ({
+      url: `${SITE.website}${item.href}`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE.website}/projects`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${SITE.website}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
+      changeFrequency:
+        item.href === "/posts" ? ("weekly" as const) : ("monthly" as const),
+      priority: item.href === "/posts" ? 0.9 : 0.6,
+    })),
     ...posts,
   ];
 }

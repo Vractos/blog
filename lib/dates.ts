@@ -1,11 +1,13 @@
+import { SITE } from "@/lib/site";
+
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",
   year: "numeric",
-  timeZone: "America/Sao_Paulo",
+  timeZone: SITE.timezone,
 });
 
-/** Formats a Date as `03 Apr 2025` in America/Sao_Paulo. */
+/** Formats a Date as `03 Apr 2025` in the site timezone. */
 export function formatPostDate(date: Date): string {
   return DATE_FORMATTER.format(date);
 }

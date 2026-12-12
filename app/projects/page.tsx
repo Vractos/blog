@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ProjectRow } from "@/components/ProjectRow";
 import { getProjects } from "@/content/projects";
+import { SHOW_PROJECTS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -8,6 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
+  if (!SHOW_PROJECTS) {
+    redirect("/");
+  }
+
   const projects = getProjects();
 
   return (

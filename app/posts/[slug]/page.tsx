@@ -36,7 +36,6 @@ export async function generateMetadata({
       url,
       publishedTime: post.pubDatetime.toISOString(),
       authors: [SITE.author],
-      tags: post.tags,
     },
   };
 }
@@ -76,19 +75,8 @@ export default async function PostPage({ params }: PostPageProps) {
 
       <Prose html={html} />
 
-      {post.tags.length > 0 ? (
-        <div className="mt-10 flex flex-wrap gap-3 border-t border-border py-10">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs leading-4 text-muted"
-            >{`#${tag}`}</span>
-          ))}
-        </div>
-      ) : null}
-
       <nav
-        className="flex justify-between gap-3 pb-6"
+        className="mt-10 flex justify-between gap-3 border-t border-border pt-10 pb-6"
         aria-label="Adjacent posts"
       >
         <div className="flex w-[48%] flex-col gap-1">

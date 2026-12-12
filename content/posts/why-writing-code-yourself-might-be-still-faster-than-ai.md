@@ -1,14 +1,8 @@
 ---
-author: Paulo Vinicius
 pubDatetime: 2025-04-03T20:00:29.000-03:00
 title: Why Writing Code Yourself Might Still Be Faster Than AI
 draft: false
-tags:
-  - ai
-  - coding
-  - productivity
 description: Why AI-assisted development can sometimes slow you down rather than speed you up, and how it impacts your ability to think through problems.
-ogImage: /images/aint-much.jpg
 ---
 
 ## Introduction

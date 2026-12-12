@@ -11,8 +11,6 @@ const frontmatterSchema = z.object({
   pubDatetime: z.coerce.date(),
   updatedDatetime: z.coerce.date().optional(),
   draft: z.boolean().optional().default(false),
-  tags: z.array(z.string()).optional().default([]),
-  ogImage: z.string().optional(),
 });
 
 export type PostMeta = {
@@ -22,8 +20,6 @@ export type PostMeta = {
   pubDatetime: Date;
   updatedDatetime?: Date;
   draft: boolean;
-  tags: string[];
-  ogImage?: string;
 };
 
 export type Post = PostMeta & {
@@ -43,8 +39,6 @@ function parsePostFile(filename: string): Post {
     pubDatetime: parsed.pubDatetime,
     updatedDatetime: parsed.updatedDatetime,
     draft: parsed.draft,
-    tags: parsed.tags,
-    ogImage: parsed.ogImage,
     content,
   };
 }
@@ -60,13 +54,13 @@ function listPostFilenames(): string[] {
 }
 
 /** Newest published posts first. Drafts excluded unless includeDrafts. */
-export function sortPosts({
+export function sortPosts<T extends PostMeta>({
   posts,
   includeDrafts = false,
 }: {
-  posts: PostMeta[];
+  posts: T[];
   includeDrafts?: boolean;
-}): PostMeta[] {
+}): T[] {
   return posts
     .filter((post) => includeDrafts || !post.draft)
     .sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());
@@ -77,8 +71,10 @@ export function getAllPosts({
 }: {
   includeDrafts?: boolean;
 } = {}): Post[] {
-  const posts = listPostFilenames().map(parsePostFile);
-  return sortPosts({ posts, includeDrafts }) as Post[];
+  return sortPosts({
+    posts: listPostFilenames().map(parsePostFile),
+    includeDrafts,
+  });
 }
 
 export function getPostBySlug(slug: string): Post | undefined {

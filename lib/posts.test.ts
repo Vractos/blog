@@ -3,12 +3,13 @@ import { sortPosts, type PostMeta } from "@/lib/posts";
 import { buildRssXml } from "@/lib/feed";
 import { formatPostDate, formatExperienceRange } from "@/lib/dates";
 
-function post(partial: Partial<PostMeta> & Pick<PostMeta, "slug" | "title">): PostMeta {
+function post(
+  partial: Partial<PostMeta> & Pick<PostMeta, "slug" | "title">,
+): PostMeta {
   return {
     description: "dek",
     pubDatetime: new Date("2025-01-01T12:00:00.000Z"),
     draft: false,
-    tags: [],
     ...partial,
   };
 }
