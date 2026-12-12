@@ -34,7 +34,12 @@ ogImage: /images/cover.jpg # optional, otherwise a card is generated
 ## First section
 ```
 
-- Put images in `public/images/` and reference them as `/images/<name>`.
+- Put images in `public/images/` and reference them as `/images/<name>`. Add a caption with
+  `![alt](/images/x.jpg "Caption")`.
+- Videos use the same image syntax: a `.mp4`/`.webm`/`.mov` file plays in the page, and a YouTube
+  or Vimeo link becomes an embedded player. Raw HTML (e.g. an `<iframe>`) also works.
+- Code fences support a file name, highlighted lines and line numbers:
+  ` ```ts title="file.ts" {2-3} showLineNumbers `.
 - A `## Table of contents` heading is filled in automatically and shown collapsed.
 - Posts with a future `pubDatetime` stay hidden until that time (rechecked every 15 minutes).
 
