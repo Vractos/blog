@@ -12,8 +12,7 @@ export default async function HomePage() {
       <section className="max-w-xl">
         <h1 className="page-title sm:text-4xl">{site.tagline}</h1>
         <p className="mt-5 text-lg leading-8 text-pretty text-muted-foreground">
-          I’m Paulo Vinicius, a developer and indie hacker. I write here about
-          building software, running small bets, and life.
+          {site.intro}
         </p>
       </section>
 
