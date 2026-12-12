@@ -2,11 +2,11 @@
   <style>
     rect { fill: #1f1f1e; }
     path { stroke: #fdfdfc; }
-    circle { fill: #b794ff; }
+    circle { fill: #9cb47a; }
     @media (prefers-color-scheme: dark) {
       rect { fill: #e7e7e4; }
       path { stroke: #19191a; }
-      circle { fill: #6d32d9; }
+      circle { fill: #5b7a3c; }
     }
   </style>
   <rect width="64" height="64" rx="14"/>
