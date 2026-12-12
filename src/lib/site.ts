@@ -2,8 +2,11 @@ export const site = {
   url: "https://viniciusr.com",
   title: "Paulo Vinicius",
   author: "Paulo Vinicius",
-  tagline: "Notes on code, startups and the stuff in between.",
-  description: "A personal blog about coding, startups, and life.",
+  tagline: "A little space on the internet.",
+  intro:
+    "Where I collect my thoughts, document things I’m learning, share things I’m working on, and explore whatever else I find interesting. Nothing too serious.",
+  description:
+    "A little space on the internet to collect my thoughts, document things I’m learning, share things I’m working on, and explore whatever else I find interesting.",
   lang: "en",
   locale: "en_US",
   timezone: "America/Sao_Paulo",

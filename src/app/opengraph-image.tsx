@@ -8,6 +8,6 @@ export const contentType = "image/png";
 export default function Image() {
   return ogImage({
     title: site.tagline,
-    subtitle: site.description,
+    subtitle: site.intro,
   });
 }
